@@ -22,12 +22,15 @@ RUN if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
 
 
 # Build from source - we need to remove the need for CAP_SYS_NICE and CAP_DAC_READ_SEARCH
+# Also stop 1.0.50 limiting TLS key exchange to P-256, so OpenSSL's default groups (X25519 etc.) are used.
+# Fixed upstream in 1.0.52 (ref https://github.com/stilliard/docker-pure-ftpd/issues/201)
 RUN mkdir /tmp/pure-ftpd/ && \
 	cd /tmp/pure-ftpd/ && \
 	apt-get source pure-ftpd && \
 	cd pure-ftpd-* && \
 	./configure --with-tls | grep -v '^checking' | grep -v ': Entering directory' | grep -v ': Leaving directory' && \
 	sed -i '/CAP_SYS_NICE,/d; /CAP_DAC_READ_SEARCH/d; s/CAP_SYS_CHROOT,/CAP_SYS_CHROOT/;' src/caps_p.h && \
+	sed -i '/^    tls_init_ecdh_curve();$/d' src/tls.c && \
 	dpkg-buildpackage -b -uc | grep -v '^checking' | grep -v ': Entering directory' | grep -v ': Leaving directory'
 
 
