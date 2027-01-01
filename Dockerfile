@@ -21,17 +21,25 @@ RUN if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
 	apt-get -y build-dep pure-ftpd
 
 
-# Build from source - we need to remove the need for CAP_SYS_NICE and CAP_DAC_READ_SEARCH
-# Also stop 1.0.50 limiting TLS key exchange to P-256, so OpenSSL's default groups (X25519 etc.) are used.
-# Fixed upstream in 1.0.52 (ref https://github.com/stilliard/docker-pure-ftpd/issues/201)
-RUN mkdir /tmp/pure-ftpd/ && \
-	cd /tmp/pure-ftpd/ && \
+# Build upstream's release using Debian's packaging, as Debian is still on 1.0.50
+# To upgrade, change the version & the sha256 of the .tar.gz (listed on the GitHub release)
+ARG PURE_FTPD_VERSION=1.0.55
+ARG PURE_FTPD_SHA256=a732d80ffd43826b39e6fee347ce3effc03f4add59a574a7eebd12dc520aaa27
+ADD https://github.com/jedisct1/pure-ftpd/releases/download/${PURE_FTPD_VERSION}/pure-ftpd-${PURE_FTPD_VERSION}.tar.gz /tmp/pure-ftpd/upstream.tar.gz
+
+# Debian's patches are dropped as they're for 1.0.50 and not needed here
+# We also need to remove the need for CAP_SYS_NICE and CAP_DAC_READ_SEARCH
+RUN cd /tmp/pure-ftpd/ && \
+	echo "${PURE_FTPD_SHA256}  upstream.tar.gz" | sha256sum -c - && \
 	apt-get source pure-ftpd && \
-	cd pure-ftpd-* && \
-	./configure --with-tls | grep -v '^checking' | grep -v ': Entering directory' | grep -v ': Leaving directory' && \
+	mkdir build && \
+	tar -xzf upstream.tar.gz -C build --strip-components=1 && \
+	cp -a pure-ftpd-*/debian build/ && \
+	cd build && \
+	rm -r debian/patches && \
+	sed -i "1s/(.*)/(${PURE_FTPD_VERSION}-1)/" debian/changelog && \
 	sed -i '/CAP_SYS_NICE,/d; /CAP_DAC_READ_SEARCH/d; s/CAP_SYS_CHROOT,/CAP_SYS_CHROOT/;' src/caps_p.h && \
-	sed -i '/^    tls_init_ecdh_curve();$/d' src/tls.c && \
-	dpkg-buildpackage -b -uc | grep -v '^checking' | grep -v ': Entering directory' | grep -v ': Leaving directory'
+	dpkg-buildpackage -b -uc
 
 
 # Stage 2: actual pure-ftpd image
