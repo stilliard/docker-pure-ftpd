@@ -152,6 +152,15 @@ Tags are named after [Debian releases](https://www.debian.org/releases/).
 - `bookworm-latest` - latest pure-ftpd on Debian Bookworm
 - `trixie-1.x.x` / `bookworm-1.x.x` - pinned pure-ftpd version on a specific distro
 
+**Upgrading from pure-ftpd 1.0.50 to 1.0.55**
+
+Images are now built from the [upstream pure-ftpd releases](https://github.com/jedisct1/pure-ftpd/releases), as Debian's package is still on 1.0.50. Existing users and settings should carry on working, but 1.0.55 is stricter in a couple of places:
+
+- Invalid IP ranges in a user's allow/deny lists (e.g. `pure-pw -r` / `-R`) now block access, and a warning is logged.
+- Users with a uid or gid that isn't a plain number in `pureftpd.passwd` are now rejected.
+
+If you need to stay on the old version, use `trixie-1.0.50` or `bookworm-1.0.50` *(no longer updated)*.
+
 **End of life / legacy tags** *(no longer updated)*
 
 - `bullseye-latest` / `bullseye-1.0.49` - final Debian Bullseye build (Bullseye is EOL)
