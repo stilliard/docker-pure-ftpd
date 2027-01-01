@@ -25,9 +25,6 @@ jobs:
           - debian: bookworm
             ssl_lib: libssl3
             latest: false
-          - debian: bullseye
-            ssl_lib: libssl1.1
-            latest: false
 
     steps:
       - uses: actions/checkout@v6

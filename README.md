@@ -150,11 +150,11 @@ Tags are named after [Debian releases](https://www.debian.org/releases/).
 - `latest` - latest version, currently Debian Trixie
 - `trixie-latest` - latest pure-ftpd on Debian Trixie (current stable)
 - `bookworm-latest` - latest pure-ftpd on Debian Bookworm
-- `bullseye-latest` - latest pure-ftpd on Debian Bullseye
-- `trixie-1.x.x` / `bookworm-1.x.x` / `bullseye-1.x.x` - pinned pure-ftpd version on a specific distro
+- `trixie-1.x.x` / `bookworm-1.x.x` - pinned pure-ftpd version on a specific distro
 
 **End of life / legacy tags** *(no longer updated)*
 
+- `bullseye-latest` / `bullseye-1.0.49` - final Debian Bullseye build (Bullseye is EOL)
 - `buster-1.0.47` - final Debian Buster build (Buster is EOL)
 - `stretch-latest`, `jessie-latest`, `wheezy-1.0.36` - older Debian releases, kept for reference
 
